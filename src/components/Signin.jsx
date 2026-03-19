@@ -1,31 +1,30 @@
 import { useActionState } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { useNavigate, Link } from 'react-router-dom';
 
 const Signin = () => {
+  const { signInUser } = useAuth();
+  const navigate = useNavigate();
+
   const [error, submitAction, isPending] = useActionState(
     async (previousState, formData) => {
       const email = formData.get('email');
       const password = formData.get('password');
 
-      try {
-        // //2. Call our sign-in function
-        // const {
-        //   success,
-        //   data,
-        //   error: signInError,
-        // } = await sign in function (email, password);
+      const {
+        success,
+        data,
+        error: signInError,
+      } = await signInUser(email, password);
 
-        if (signInError) {
-          return new Error(signInError);
-        }
-        if (success && data?.session) {
-          //Navigate to /dashboard
-          return null;
-        }
-        return null;
-      } catch (error) {
-        console.error('Sign in error: ', error.message);
-        return new Error('An unexpected error occurred. Please try again.');
+      if (signInError) {
+        return new Error(signInError);
       }
+      if (success && data?.session) {
+        navigate('/dashboard');
+        return null;
+      }
+      return null;
     }, null
   );
 
@@ -46,9 +45,9 @@ const Signin = () => {
           <h2 className="form-title">Sign in</h2>
           <p>
             Don't have an account yet?{' '}
-            {/*<Link className="form-link">*/}
-            Sign up
-            {/*</Link>*/}
+            <Link className="form-link" to="/signup">
+              Sign up
+            </Link>
           </p>
 
           <label htmlFor="email">Email</label>
@@ -81,10 +80,11 @@ const Signin = () => {
 
           <button
             type="submit"
+            disabled={isPending}
             className="form-button"
             aria-busy={isPending}
           >
-            {isPending ? 'Signing in' : 'Sign In'}
+            {isPending ? 'Signing in...' : 'Sign In'}
           </button>
 
           {error && (
