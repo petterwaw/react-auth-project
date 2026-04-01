@@ -1,32 +1,31 @@
 import Signin from './components/Signin';
-import Signup from './components/Signup'
+import Signup from './components/Signup';
 import Header from './components/Header';
 import Dashboard from './routes/Dashboard';
+import RootRedirect from './routes/RootRedirect';
+import ProtectedRoute from './components/ProtectedRoute';
 import { createBrowserRouter } from 'react-router-dom';
-
-/**
-Challenge:
-* 1) Create a new route with path '/signup'
-* 2) Set the element as the 'Signup.jsx' component
-* 3) Save and test your path by navigating to '/signup'
-*/
 
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <Signin />,
+    element: <RootRedirect />,
   },
   {
-    path: '/dashboard',
-    element: (
-      <>
-        <Header />
-        <Dashboard />
-      </>
-    ),
+    path: '/signin',
+    element: <Signin />,
   },
   {
     path: '/signup',
     element: <Signup />,
+  },
+  {
+    path: '/dashboard',
+    element: (
+      <ProtectedRoute>
+        <Header />
+        <Dashboard />
+      </ProtectedRoute>
+    ),
   },
 ]);
